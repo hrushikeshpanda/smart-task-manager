@@ -21,14 +21,14 @@ public class CompleteTaskAction implements TaskAction{
 
     @Override
     public void execute() {
-        task.complete();
+        task.completeStatus();
         System.out.println(
                 "CompleteTaskAction: EXECUTED");
     }
 
     @Override
     public void undo() {
-        task.reopen();
+        task.reopenStatus();
         System.out.println(
                 "CompleteTaskAction: UNDONE");
     }

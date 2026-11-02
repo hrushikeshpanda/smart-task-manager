@@ -8,12 +8,10 @@
 
 package com.hkp.model;
 
-
 /**
-    Task Status is a enum of different stages of task status.
+    Task Status is enum of different stages of task status.
  */
 public enum TaskStatus {
-
     TODO,
     IN_PROGRESS,
     DONE

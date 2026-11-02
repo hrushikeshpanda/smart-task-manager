@@ -63,9 +63,9 @@ public class Task {
      */
     public static void main(String args[]){
 
-        Task task1 = new DevelopmentTask(101, "Code Java", "HIGH", TaskStatus.TODO, new User(1, "Ravi"), 10);
+        Task task1 = new DevelopmentTask(101, "Learn Java", "HIGH", TaskStatus.TODO, new User(1, "Ravi"), 10);
         Task task2 = new MaintenanceTask(102, "Read Book", "MEDIUM", TaskStatus.IN_PROGRESS, new User(2, "Priya"), 6);
-        List<Task> taskList = new ArrayList<>();
+        /*List<Task> taskList = new ArrayList<>();
         taskList.add(task1);
         taskList.add(task2);
         for(Task t : taskList){
@@ -75,7 +75,13 @@ public class Task {
             }
             else
                 t.calculateEfforts();
-        }
+        }*/;
+        NotificationService email = new EmailNotificationService();
+        NotificationService sms = new SmsNotificationService();
+        TaskService taskService = new TaskService(email);
+        taskService.processTask(task1);
+        taskService.setNotificationService(sms);
+        taskService.processTask(task1);
     }
 
     /**
@@ -120,9 +126,9 @@ public class Task {
      *
      */
     public void displayTaskDetails(){
-        System.out.println("\n" + "Task ID: " + this.taskID + " - " + this.taskTitle + " - " + this.user.displayUser());
-        System.out.println("Priority: " + this.taskPriority);
-        System.out.println("Status: " + this.status);
+        /*System.out.println("\n" + "Task ID: " + this.taskID + " - " + this.taskTitle + " - " + this.user.displayUser());
+        System.out.println("Priority: " + this.taskPriority);*/
+        System.out.println("Task: " + this.taskID + " - " + this.taskTitle);
     }
 
     /**
@@ -176,15 +182,15 @@ public class Task {
     /**
      * complete() method is used to mark the task status as DONE
      */
-    public void complete(){
+    public void completeStatus(){
         this.status = TaskStatus.DONE;
-        System.out.println("Completed Task → Status: " + this.status);
+       /* System.out.println("Completed Task → Status: " + this.status);*/
     }
 
     /**
      * reopen() method is used to mark the task status as TODO
      */
-    public void reopen(){
+    public void reopenStatus(){
         this.status = TaskStatus.TODO;
         System.out.println("Reopen Task → Status: " + this.status);
     }
