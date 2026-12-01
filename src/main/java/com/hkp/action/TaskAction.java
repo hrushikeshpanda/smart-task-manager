@@ -6,7 +6,7 @@
  *
  */
 
-package com.hkp.model;
+package com.hkp.action;
 
 /**
  * Task Action is an interface with execute() and undo() methods.

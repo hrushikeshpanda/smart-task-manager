@@ -19,22 +19,9 @@ public class DevelopmentTask extends Task{
      * @param taskPriority priority of the task
      * @param status object of TaskStatus enum
      * @param user object of User class
-     * @param estimatedHours effort estimation for completion of task
      */
-    public DevelopmentTask(int taskID, String taskTitle, String taskPriority, TaskStatus status, User user, int estimatedHours) {
-        super(taskID, taskTitle, taskPriority,status,user,estimatedHours);
+    public DevelopmentTask(int taskID, String taskTitle, String taskPriority, String user, String status) {
+        super(taskID, taskTitle, taskPriority,status,user);
     }
 
-    /**
-     * calculateEfforts() method is used to print the user estimatedHours based on conditions and calculations
-     */
-    @Override
-    public void calculateEfforts(){
-        System.out.println("Development Task: "+ super.getTaskID());
-        double effort = super.getEstimatedHours();
-        if(effort > 25){
-            effort = effort * 5;
-        }
-        System.out.println("Effort : "+ effort +"\n");
-    }
 }

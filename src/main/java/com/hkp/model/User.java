@@ -24,7 +24,7 @@ public class User {
             this.name = name;
     }
 
-    public String displayUser(){
+    public String getUserName(){
         return this.name;
     }
 

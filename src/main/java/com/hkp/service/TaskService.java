@@ -6,7 +6,9 @@
  *
  */
 
-package com.hkp.model;
+package com.hkp.service;
+
+import com.hkp.model.Task;
 
 /**
  * Task Service is a class used to set the Notification service, process a task and invoke the service automatically.
@@ -39,7 +41,6 @@ public class TaskService {
      * @param task object of task consist of task details
      */
     public void processTask(Task task){
-        task.displayTaskDetails();
         task.completeStatus();
         System.out.println("Task processed successfully");
         this.service.sendTaskUpdate();
