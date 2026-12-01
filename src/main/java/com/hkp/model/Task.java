@@ -92,7 +92,7 @@ public class Task {
                 int tid = sc.nextInt();
                 Task t = taskManager.searchTaskId(tid);
                 if (t == null) {
-                    System.out.println("Search " + t.getTaskID() + " - " + "Task Not Found");
+                    System.out.println("Search " + tid + " - " + "Task Not Found");
                 } else {
                     System.out.println("Search " + t.getTaskID() + " - " + t.getTaskTitle());
                 }
@@ -238,4 +238,10 @@ public class Task {
         this.taskStatus = TaskStatus.IN_PROGRESS;
     }
 
+    /**
+     * displayTaskAdded() is used to inform user that Development Task is added in list.
+     */
+    public void displayTaskAdded(){
+        //Do Nothing
+    }
 }

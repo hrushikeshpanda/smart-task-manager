@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>org.hrushikesh</groupId>
-    <artifactId>java-smart-task-manager</artifactId>
+    <artifactId>smart-task-manager</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <properties>

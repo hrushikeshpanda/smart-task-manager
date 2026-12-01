@@ -61,8 +61,10 @@ public class TaskManager {
 
             if (tasktype == 1) {
                 task = new DevelopmentTask(id, title, priority, owner, status);
-            } else if (tasktype == 2) {
+                task.displayTaskAdded();
+            } else {
                 task = new MaintenanceTask(id, title, priority, owner, status);
+                task.displayTaskAdded();
             }
 
             storeTask(task);
@@ -74,15 +76,17 @@ public class TaskManager {
             taskList.add(task);
             System.out.println("Task added successfully \n");
         }
+        else
+            System.out.println("Task ID is already exist, task not added");
     }
 
     public boolean validateId(int taskId) {
-        boolean taskExist = false;
+        boolean taskAdd = false;
         Task task = searchTaskId(taskId);
         if (task == null) {
-            taskExist = true;
+            taskAdd = true;
         }
-        return taskExist;
+        return taskAdd;
     }
 
     public Task searchTaskId(int taskId){
@@ -113,8 +117,10 @@ public class TaskManager {
                 task.inprogressStatus();
                 System.out.println("In Progress " + taskId + " - " + status);
             }
+            System.out.println("Task " + taskId + " updated successfully");
         }
-        System.out.println("Task " + taskId + " updated successfully");
+        else
+            System.out.println("Task Not Found");
     }
 
     /**

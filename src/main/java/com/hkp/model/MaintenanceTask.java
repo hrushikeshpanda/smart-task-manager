@@ -24,4 +24,12 @@ public class MaintenanceTask extends Task{
         super(taskID, taskTitle, taskPriority,status,user);
     }
 
+    /**
+     * displayTaskAdded() is used to inform user that Maintenance Task is added in list.
+     */
+    @Override
+    public void displayTaskAdded(){
+        System.out.println("New Maintenance Task is added");
+    }
+
 }
