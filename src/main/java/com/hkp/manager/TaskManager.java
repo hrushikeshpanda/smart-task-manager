@@ -1,0 +1,136 @@
+package com.hkp.manager;
+
+import com.hkp.model.DevelopmentTask;
+import com.hkp.model.MaintenanceTask;
+import com.hkp.model.Task;
+import com.hkp.model.TaskStatus;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+public class TaskManager {
+
+    private List<Task> taskList = new ArrayList<>();
+
+    Scanner sc = new Scanner(System.in);
+
+    public void addTask(){
+        int numOfTasks;
+        int tasktype;
+        Task task = null;
+
+        while(true) {
+            System.out.println("Enter number of tasks : ");
+            numOfTasks = sc.nextInt();
+            if (numOfTasks > 0) {
+                break;
+            }
+            System.out.println("The given number is Invalid, please give a number more than 0.");
+        }
+
+        for (int i=0; i < numOfTasks ; i++) {
+            System.out.println("Enter details of task " + (i + 1));
+            System.out.println("=========================");
+
+            while (true) {
+                System.out.println("Enter 1 for Development or 2 for Maintenance");
+                tasktype = sc.nextInt();
+                if (tasktype == 1 || tasktype == 2) {
+                    break;
+                } else {
+                    System.out.println("Task type is Invalid, please enter the mentioned task type.");
+                }
+            }
+
+            System.out.println("Enter task id : ");
+            int id = sc.nextInt();
+            sc.nextLine();
+
+            System.out.println("Enter task title : ");
+            String title = sc.nextLine();
+
+            System.out.println("Enter task priority : ");
+            String priority = sc.nextLine().toUpperCase();
+
+            System.out.println("Enter Owner Name : ");
+            String owner = sc.nextLine();
+
+            System.out.println("Enter task status TODO / IN_PROGRESS / DONE : ");
+            String status = sc.nextLine().toUpperCase();
+
+            if (tasktype == 1) {
+                task = new DevelopmentTask(id, title, priority, owner, status);
+                task.displayTaskAdded();
+            } else {
+                task = new MaintenanceTask(id, title, priority, owner, status);
+                task.displayTaskAdded();
+            }
+
+            storeTask(task);
+        }
+    }
+
+    public void storeTask(Task task) {
+        if(validateId(task.getTaskID())) {
+            taskList.add(task);
+            System.out.println("Task added successfully \n");
+        }
+        else
+            System.out.println("Task ID is already exist, task not added");
+    }
+
+    public boolean validateId(int taskId) {
+        boolean taskAdd = false;
+        Task task = searchTaskId(taskId);
+        if (task == null) {
+            taskAdd = true;
+        }
+        return taskAdd;
+    }
+
+    public Task searchTaskId(int taskId){
+        Task task = null;
+        for (Task t : taskList)
+        {
+            if(taskId == t.getTaskID()) {
+                task = t;
+                break;
+            }
+        }
+        return task;
+    }
+
+    /**
+     *  updateStatus() method is used modify the status.
+     */
+    public void updateStatus(int taskId, TaskStatus status){
+        Task task = searchTaskId(taskId);
+        if( task != null) {
+            if (status == TaskStatus.DONE) {
+                task.completeStatus();
+                System.out.println("Complete " + taskId + " - " + status);
+            } else if (status == TaskStatus.TODO) {
+                task.reopenStatus();
+                System.out.println("Reopened " + taskId + " - " + status);
+            } else {
+                task.inprogressStatus();
+                System.out.println("In Progress " + taskId + " - " + status);
+            }
+            System.out.println("Task " + taskId + " updated successfully");
+        }
+        else
+            System.out.println("Task Not Found");
+    }
+
+    /**
+     *
+     * displayTaskDetails() Displays the task details which are stored.
+     *
+     */
+    public void displayTaskDetails(){
+        for(Task t : taskList) {
+            System.out.println(t.getTaskID() + " - " + t.getTaskTitle() + " - " + t.getTaskPriority() + " - " + t.getTaskStatus() + " - " + t.getOwner());
+        }
+    }
+}

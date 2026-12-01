@@ -19,22 +19,17 @@ public class MaintenanceTask extends Task{
      * @param taskPriority priority of the task
      * @param status object of TaskStatus enum
      * @param user object of User class
-     * @param estimatedHours effort estimation for completion of task
      */
-    public MaintenanceTask(int taskID, String taskTitle, String taskPriority, TaskStatus status, User user, int estimatedHours) {
-        super(taskID, taskTitle, taskPriority,status,user,estimatedHours);
+    public MaintenanceTask(int taskID, String taskTitle, String taskPriority, String user, String status) {
+        super(taskID, taskTitle, taskPriority,status,user);
     }
 
     /**
-     * calculateEfforts() method is used to print the user estimatedHours based on conditions and calculations
+     * displayTaskAdded() is used to inform user that Maintenance Task is added in list.
      */
     @Override
-    public void calculateEfforts(){
-        System.out.println("Maintenance Task: "+ super.getTaskID());
-        double effort = super.getEstimatedHours();
-        if(effort < 25){
-            effort = effort * 3;
-        }
-        System.out.println("Effort : "+effort +"\n");
+    public void displayTaskAdded(){
+        System.out.println("New Maintenance Task is added");
     }
+
 }

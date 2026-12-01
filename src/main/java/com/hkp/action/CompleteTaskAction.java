@@ -6,12 +6,14 @@
  *
  */
 
-package com.hkp.model;
+package com.hkp.action;
+
+import com.hkp.model.Task;
 
 /**
  * Complete Task Action is a class implemented from Task Action interface.
  */
-public class CompleteTaskAction implements TaskAction{
+public class CompleteTaskAction implements TaskAction {
 
     private Task task;
 
@@ -21,14 +23,14 @@ public class CompleteTaskAction implements TaskAction{
 
     @Override
     public void execute() {
-        task.complete();
+        task.completeStatus();
         System.out.println(
                 "CompleteTaskAction: EXECUTED");
     }
 
     @Override
     public void undo() {
-        task.reopen();
+        task.reopenStatus();
         System.out.println(
                 "CompleteTaskAction: UNDONE");
     }

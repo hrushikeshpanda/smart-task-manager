@@ -7,8 +7,13 @@
 
 package com.hkp.model;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.hkp.manager.TaskManager;
+import com.hkp.service.EmailNotificationService;
+import com.hkp.service.NotificationService;
+import com.hkp.service.SmsNotificationService;
+import com.hkp.service.TaskService;
+
+import java.util.Scanner;
 
 /**
  *  Task Management System : Create, Validates, Display a Task with user specific inputs
@@ -18,9 +23,9 @@ public class Task {
     private int taskID;
     private String taskTitle;
     private String taskPriority;
-    private TaskStatus status ;
+    private TaskStatus taskStatus;
     private User user;
-    private double estimatedHours;
+    static TaskManager taskManager = new TaskManager();
 
     /**
      *
@@ -29,19 +34,17 @@ public class Task {
      * @param taskID  unique id to represent the task
      * @param taskTitle  name of the task
      * @param taskPriority priority of the task
-     * @param status object of TaskStatus enum
+     * @param taskStatus object of TaskStatus enum
      * @param user object of User class
-     * @param estimatedHours effort estimation for completion of task
      *
      */
-    public Task(int taskID, String taskTitle, String taskPriority, TaskStatus status, User user, int estimatedHours) {
-        if(taskDetailsValidation(taskID, taskTitle, taskPriority, estimatedHours)) {
+    public Task(int taskID, String taskTitle, String taskPriority, String taskStatus, String user) {
+        if(taskDetailsValidation(taskID, taskTitle, taskPriority, taskStatus)) {
             this.taskID = taskID;
             this.taskTitle = taskTitle;
             this.taskPriority = taskPriority;
-            this.status = status;
-            this.user = user;
-            this.estimatedHours = estimatedHours;
+            this.setTaskStatus(taskStatus);
+            this.user = new User(taskID, user);
         }else
             throw new IllegalArgumentException("Invalid Task Details");
     }
@@ -53,9 +56,8 @@ public class Task {
         this.taskID = 1;
         this.taskTitle = "Default Task";
         this.taskPriority = "LOW";
-        this.status = TaskStatus.TODO;
-        this.estimatedHours = 0.0;
-        this.user = new User(0, "Default User");
+        this.taskStatus = TaskStatus.TODO;
+        this.user = new User(this.taskID, "User");
     }
 
     /**
@@ -63,50 +65,91 @@ public class Task {
      */
     public static void main(String args[]){
 
-        Task task1 = new DevelopmentTask(101, "Code Java", "HIGH", TaskStatus.TODO, new User(1, "Ravi"), 10);
-        Task task2 = new MaintenanceTask(102, "Read Book", "MEDIUM", TaskStatus.IN_PROGRESS, new User(2, "Priya"), 6);
-        List<Task> taskList = new ArrayList<>();
-        taskList.add(task1);
-        taskList.add(task2);
-        for(Task t : taskList){
-            if(t instanceof DevelopmentTask){
-                DevelopmentTask developmentTask = (DevelopmentTask) t;
-                developmentTask.calculateEfforts();
-            }
-            else
-                t.calculateEfforts();
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("===================================");
+        System.out.println("   Welcome to Smart Task Manager   ");
+        System.out.println("===================================");
+
+        while(true){
+        System.out.println("\n Menu : ");
+        System.out.println("1. Add a Task");
+        System.out.println("2. Search a Task");
+        System.out.println("3. Update the task status");
+        System.out.println("4. Display all tasks");
+        System.out.println("5. Exit from Application");
+        System.out.println("Enter any number");
+
+        int choice = sc.nextInt();
+
+        switch (choice) {
+            case 1 :
+                taskManager.addTask();
+                break;
+
+            case 2 :
+                System.out.println("Enter task id to search : ");
+                int tid = sc.nextInt();
+                Task t = taskManager.searchTaskId(tid);
+                if (t == null) {
+                    System.out.println("Search " + tid + " - " + "Task Not Found");
+                } else {
+                    System.out.println("Search " + t.getTaskID() + " - " + t.getTaskTitle());
+                }
+                break;
+
+            case 3 :
+                System.out.println("Enter task id : ");
+                int id = sc.nextInt();
+                System.out.println("Enter task status to update TODO / IN_PROGRESS / DONE : ");
+                String st =sc.next().toUpperCase();
+                TaskStatus status = TaskStatus.valueOf(st);
+                taskManager.updateStatus(id, status);
+                break;
+
+            case 4 :
+                taskManager.displayTaskDetails();
+                break;
+
+            case 5 :
+                System.exit(0);
+
+            default :
+                throw new IllegalArgumentException("Invalid Choice, Enter proper choice");
         }
+
+        }
+
     }
 
     /**
      *
      * Validates the tasks details which was given by user
      *
-     * @param id task id given by user
-     * @param title task title name given by user
+     * @param id       task id given by user
+     * @param title    task title name given by user
      * @param priority task priority given by user
-     * @param estimatedHours effort estimation given by user
-     *
+     * @param status   task status given by user
      * @return true if all inputs are valid, otherwise return false
      *
      */
-    public static boolean taskDetailsValidation(int id, String title, String priority, double estimatedHours) {
+    public static boolean taskDetailsValidation(int id, String title, String priority, String status) {
         if (id <= 0){
             System.out.println("Id validation is failed, because it needs to be greater than 0 for Task " + id);
             return false;
         }
         else if(title == null || title.trim().isEmpty()) {
-            System.out.println("Title validation is failed, because it is empty for Task " + id);
+            System.out.println("Title validation is failed, because it is empty for Task " + id + " title " + title);
             return false;
         }
         else if(!(priority.equalsIgnoreCase("LOW") || priority.equalsIgnoreCase("MEDIUM") ||
                 priority.equalsIgnoreCase("HIGH"))) {
             System.out.println("Priority validation is failed because it does not contains LOW , MEDIUM or HIGH" +
-                    " Task " + id);
+                    " Task " + id + " priority " + priority);
             return false;
-        }
-        else if(estimatedHours < 0){
-            System.out.println("Effort estimation validation is failed, because it needs to be greater than or equals to 0 for Task " + id);
+        } else if (!(status.equalsIgnoreCase("TODO") || status.equalsIgnoreCase("IN_PROGRESS") || status.equalsIgnoreCase("DONE"))) {
+            System.out.println("Status validation is failed because it does not contains mentioned value for" +
+                    " Task " + id + " staus " + status);
             return false;
         }
 
@@ -116,33 +159,12 @@ public class Task {
 
     /**
      *
-     * Displays the task details which are stored.
-     *
-     */
-    public void displayTaskDetails(){
-        System.out.println("\n" + "Task ID: " + this.taskID + " - " + this.taskTitle + " - " + this.user.displayUser());
-        System.out.println("Priority: " + this.taskPriority);
-        System.out.println("Status: " + this.status);
-    }
-
-    /**
-     *
      * returns the taskId which is given by user
      *
      * @return taskId
      */
     public int getTaskID() {
-        return taskID;
-    }
-
-    /**
-     *
-     * returns the estimatedHours which is given by user
-     *
-     * @return taskId
-     */
-    public double getEstimatedHours() {
-        return estimatedHours;
+        return this.taskID;
     }
 
     /**
@@ -152,54 +174,74 @@ public class Task {
      * @return taskTitle
      */
     public String getTaskTitle() {
-        return taskTitle;
+        return this.taskTitle;
     }
 
     /**
-     *
      * returns the task priority which is given by user
      *
      * @return taskPriority
      */
     public String getTaskPriority() {
-        return taskPriority;
+        return this.taskPriority;
     }
 
     /**
-     *  updateStatus() method is used modify the status.
+     * @param taskStatus this is used to set the status of the Task
      */
-
-    public void updateStatus(TaskStatus status){
-        this.status = status;
+    public void setTaskStatus(String taskStatus) {
+        if (taskStatus.equalsIgnoreCase(String.valueOf(TaskStatus.DONE))) {
+            this.completeStatus();
+        } else if (taskStatus.equalsIgnoreCase(String.valueOf(TaskStatus.TODO))) {
+            this.reopenStatus();
+        } else if (taskStatus.equalsIgnoreCase(String.valueOf(TaskStatus.IN_PROGRESS))) {
+            this.inprogressStatus();
+        }
     }
 
     /**
-     * complete() method is used to mark the task status as DONE
+     * returns the task priority which is given by user
+     *
+     * @return taskStatus
      */
-    public void complete(){
-        this.status = TaskStatus.DONE;
-        System.out.println("Completed Task → Status: " + this.status);
+    public TaskStatus getTaskStatus() {
+        return this.taskStatus;
     }
 
     /**
-     * reopen() method is used to mark the task status as TODO
+     * returns the task priority which is given by user
+     *
+     * @return userName
      */
-    public void reopen(){
-        this.status = TaskStatus.TODO;
-        System.out.println("Reopen Task → Status: " + this.status);
+    public String getOwner() {
+        return user.getUserName();
     }
 
     /**
-     * initial() method is used to show the current status of the task.
+     * completeStatus() method is used to mark the task status as DONE
      */
-    public void initial() {
-        System.out.println("Initial Status: " + this.status);
+    public void completeStatus(){
+        this.taskStatus = TaskStatus.DONE;
     }
 
     /**
-     *  calculateEfforts() method is used to print the estimatedHours which is given by user
+     * reopenStatus() method is used to mark the task status as TODO
      */
-    public void calculateEfforts(){
-        System.out.println("Effort : "+this.getEstimatedHours());
+    public void reopenStatus(){
+        this.taskStatus = TaskStatus.TODO;
+    }
+
+    /**
+     * inprogressStatus() method is used to mark the task status as IN_PROGRESS
+     */
+    public void inprogressStatus(){
+        this.taskStatus = TaskStatus.IN_PROGRESS;
+    }
+
+    /**
+     * displayTaskAdded() is used to inform user that Development Task is added in list.
+     */
+    public void displayTaskAdded(){
+        //Do Nothing
     }
 }
