@@ -6,12 +6,14 @@ import com.hkp.model.Task;
 import com.hkp.model.TaskStatus;
 
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Scanner;
 
 public class TaskManager {
 
-    private List<Task> taskList = new ArrayList<>();
+    private List<Task> taskArrayList = new ArrayList<>();
+    private List<Task> taskLinkedList = new LinkedList<>();
 
     Scanner sc = new Scanner(System.in);
 
@@ -71,10 +73,47 @@ public class TaskManager {
         }
     }
 
+    public void addTaskAL(int id, int tasktype){
+        Task task = null;
+
+            if (tasktype == 1) {
+                task = new DevelopmentTask(id, "Loop for AL", "LOW", "Risi", "IN_PROGRESS");
+                task.displayTaskAdded();
+            } else {
+                task = new MaintenanceTask(id, "Loop for AL", "LOW", "Risi", "IN_PROGRESS");
+                task.displayTaskAdded();
+            }
+
+            storeTask(task);
+    }
+
+    public void addTaskLL(int id, int tasktype){
+        Task task = null;
+
+        if (tasktype == 1) {
+            task = new DevelopmentTask(id, "Loop for LL", "LOW", "Rishi", "IN_PROGRESS");
+            task.displayTaskAdded();
+        } else {
+            task = new MaintenanceTask(id, "Loop for LL", "LOW", "Rihsi", "IN_PROGRESS");
+            task.displayTaskAdded();
+        }
+
+        storeTaskLL(task);
+    }
+
     public void storeTask(Task task) {
         if(validateId(task.getTaskID())) {
-            taskList.add(task);
-            System.out.println("Task added successfully \n");
+            taskArrayList.add(task);
+            System.out.println("Task added successfully in Array List \n");
+        }
+        else
+            System.out.println("Task ID is already exist, task not added");
+    }
+
+    public void storeTaskLL(Task task) {
+        if(validateIdLL(task.getTaskID())) {
+            taskLinkedList.add(task);
+            System.out.println("Task added successfully in Linked List \n");
         }
         else
             System.out.println("Task ID is already exist, task not added");
@@ -82,18 +121,37 @@ public class TaskManager {
 
     public boolean validateId(int taskId) {
         boolean taskAdd = false;
-        Task task = searchTaskId(taskId);
+        Task task = findTaskById(taskId);
         if (task == null) {
             taskAdd = true;
         }
         return taskAdd;
     }
 
-    public Task searchTaskId(int taskId){
+    public boolean validateIdLL(int taskId) {
+        boolean taskAdd = false;
+        Task task = findTaskByIdLL(taskId);
+        if (task == null) {
+            taskAdd = true;
+        }
+        return taskAdd;
+    }
+
+    public Task findTaskById(int taskId){
         Task task = null;
-        for (Task t : taskList)
-        {
-            if(taskId == t.getTaskID()) {
+        for (Task t : taskArrayList) {
+            if (taskId == t.getTaskID()) {
+                task = t;
+                break;
+            }
+        }
+        return task;
+    }
+
+    public Task findTaskByIdLL(int taskId){
+        Task task = null;
+        for (Task t : taskLinkedList) {
+            if (taskId == t.getTaskID()) {
                 task = t;
                 break;
             }
@@ -105,7 +163,7 @@ public class TaskManager {
      *  updateStatus() method is used modify the status.
      */
     public void updateStatus(int taskId, TaskStatus status){
-        Task task = searchTaskId(taskId);
+        Task task = findTaskById(taskId);
         if( task != null) {
             if (status == TaskStatus.DONE) {
                 task.completeStatus();
@@ -129,8 +187,28 @@ public class TaskManager {
      *
      */
     public void displayTaskDetails(){
-        for(Task t : taskList) {
+        for(Task t : taskArrayList) {
             System.out.println(t.getTaskID() + " - " + t.getTaskTitle() + " - " + t.getTaskPriority() + " - " + t.getTaskStatus() + " - " + t.getOwner());
+        }
+    }
+
+    public void displayTaskDetailsLL(){
+        for(Task t : taskLinkedList) {
+            System.out.println(t.getTaskID() + " - " + t.getTaskTitle() + " - " + t.getTaskPriority() + " - " + t.getTaskStatus() + " - " + t.getOwner());
+        }
+    }
+
+    public void removeTask(int id) {
+        Task t = findTaskById(id);
+        if (t != null) {
+            taskArrayList.remove(t);
+        }
+    }
+
+    public void removeTaskLL(int id) {
+        Task t = findTaskById(id);
+        if (t != null) {
+            taskLinkedList.remove(t);
         }
     }
 }
