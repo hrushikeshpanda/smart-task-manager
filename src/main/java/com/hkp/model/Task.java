@@ -8,10 +8,6 @@
 package com.hkp.model;
 
 import com.hkp.manager.TaskManager;
-import com.hkp.service.EmailNotificationService;
-import com.hkp.service.NotificationService;
-import com.hkp.service.SmsNotificationService;
-import com.hkp.service.TaskService;
 
 import java.util.Scanner;
 
@@ -77,7 +73,10 @@ public class Task {
         System.out.println("2. Search a Task");
         System.out.println("3. Update the task status");
         System.out.println("4. Display all tasks");
-        System.out.println("5. Exit from Application");
+        System.out.println("5. Remove a Task");
+        System.out.println("6. Exit from Application");
+        System.out.println("7. Check all operations with AL");
+        System.out.println("8. Check all operations with LL");
         System.out.println("Enter any number");
 
         int choice = sc.nextInt();
@@ -90,7 +89,7 @@ public class Task {
             case 2 :
                 System.out.println("Enter task id to search : ");
                 int tid = sc.nextInt();
-                Task t = taskManager.searchTaskId(tid);
+                Task t = taskManager.findTaskById(tid);
                 if (t == null) {
                     System.out.println("Search " + tid + " - " + "Task Not Found");
                 } else {
@@ -112,7 +111,21 @@ public class Task {
                 break;
 
             case 5 :
+                System.out.println("Enter task id : ");
+                int tId = sc.nextInt();
+                taskManager.removeTask(tId);
+                break;
+
+            case 6:
                 System.exit(0);
+
+            case 7:
+                automatiomForAL();
+                break;
+
+            case 8:
+                automaationForLL();
+                break;
 
             default :
                 throw new IllegalArgumentException("Invalid Choice, Enter proper choice");
@@ -120,6 +133,53 @@ public class Task {
 
         }
 
+    }
+
+    private static void automaationForLL() {
+        long startTime =System.currentTimeMillis();
+        for(int i= 1 ; i <= 5000 ; i++){
+            if ((i%2) == 0){
+                taskManager.addTaskLL(i, 1);
+            }
+            else {
+                taskManager.addTaskLL(i, 2);
+            }
+        }
+        for(int i = 3 ; i <= 5000 ; i++){
+            if((i%3) == 0)
+                taskManager.findTaskByIdLL(i);
+        }
+        for (int i = 5 ; i <= 5000 ; i++){
+            if((i%5) == 0)
+                taskManager.removeTaskLL(i);
+        }
+        long endTime =  System.currentTimeMillis();
+
+        System.out.println("Time took to check with 5000 objects in AL : " + (endTime-startTime));
+
+    }
+
+    private static void automatiomForAL() {
+        long startTime =System.currentTimeMillis();
+        for(int i= 1 ; i <= 5000 ; i++){
+            if ((i%2) == 0){
+                taskManager.addTaskAL(i, 1);
+            }
+            else {
+                taskManager.addTaskAL(i, 2);
+            }
+        }
+        for(int i = 3 ; i <= 5000 ; i++){
+            if((i%3) == 0)
+                taskManager.findTaskById(i);
+        }
+        for (int i = 5 ; i <= 5000 ; i++){
+            if((i%5) == 0)
+                taskManager.removeTask(i);
+        }
+        long endTime =  System.currentTimeMillis();
+
+        System.out.println("Time took to check with 5000 objects in AL : " + (endTime-startTime));
     }
 
     /**
