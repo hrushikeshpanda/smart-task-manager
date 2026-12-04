@@ -5,15 +5,13 @@ import com.hkp.model.MaintenanceTask;
 import com.hkp.model.Task;
 import com.hkp.model.TaskStatus;
 
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 
 public class TaskManager {
 
     private List<Task> taskArrayList = new ArrayList<>();
     private List<Task> taskLinkedList = new LinkedList<>();
+    private Set<String> tag = new HashSet<>();
 
     Scanner sc = new Scanner(System.in);
 
@@ -210,5 +208,49 @@ public class TaskManager {
         if (t != null) {
             taskLinkedList.remove(t);
         }
+    }
+
+    public void storeTag(){
+        String[] tagValue = {"JAVA" , "BACKEND", "SPRING", "JAVA"};
+        for (String tValue : tagValue) {
+            addTags(tValue);
+        }
+        System.out.println("Unique tags: "+tag.size());
+        tagExist("BACKEND", true);
+        removeTags("SPRING");
+        System.out.println( );
+        displayTags();
+    }
+
+    public void addTags(String tagValue) {
+        if(tagAdd(tagValue))
+            System.out.println("Added " + tagValue + " -> true");
+        else
+            System.out.println("Added " + tagValue + " -> false");
+    }
+
+    private boolean tagAdd(String tagValue) {
+        boolean tagAvail = tag.add(tagValue);
+        return tagAvail;
+    }
+
+    private void removeTags(String tagValue){
+        if(tag.contains(tagValue)) {
+            tag.remove(tagValue);
+            System.out.println("Remove " + tagValue + " -> true");
+        }
+        else
+            System.out.println("Remove " + tagValue + " -> false, tag is not available");
+    }
+
+    private boolean tagExist(String tagValue, boolean checkTag){
+        boolean tagExist = tag.contains(tagValue);
+        if (checkTag)
+            System.out.println("Contains " + tagValue + ": true");
+        return tagExist;
+    }
+
+    private void displayTags(){
+        System.out.println("TreeSet output: " + tag.toString());
     }
 }
