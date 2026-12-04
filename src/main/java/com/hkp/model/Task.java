@@ -77,6 +77,7 @@ public class Task {
         System.out.println("6. Exit from Application");
         System.out.println("7. Check all operations with AL");
         System.out.println("8. Check all operations with LL");
+        System.out.println("9. CRUD tags");
         System.out.println("Enter any number");
 
         int choice = sc.nextInt();
@@ -125,6 +126,10 @@ public class Task {
 
             case 8:
                 automaationForLL();
+                break;
+
+            case 9:
+                taskManager.storeTag();
                 break;
 
             default :
