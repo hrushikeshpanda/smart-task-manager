@@ -16,7 +16,7 @@ import java.util.Scanner;
  */
 public class Task {
 
-    private int taskID;
+    private long taskID;
     private String taskTitle;
     private String taskPriority;
     private TaskStatus taskStatus;
@@ -34,7 +34,7 @@ public class Task {
      * @param user object of User class
      *
      */
-    public Task(int taskID, String taskTitle, String taskPriority, String taskStatus, String user) {
+    public Task(long taskID, String taskTitle, String taskPriority, String taskStatus, String user) {
         if(taskDetailsValidation(taskID, taskTitle, taskPriority, taskStatus)) {
             this.taskID = taskID;
             this.taskTitle = taskTitle;
@@ -74,10 +74,9 @@ public class Task {
         System.out.println("3. Update the task status");
         System.out.println("4. Display all tasks");
         System.out.println("5. Remove a Task");
-        System.out.println("6. Exit from Application");
-        System.out.println("7. Check all operations with AL");
-        System.out.println("8. Check all operations with LL");
-        System.out.println("9. CRUD tags");
+        System.out.println("6. CRUD tags");
+        System.out.println("7. Replace any task");
+        System.out.println("8. Exit from Application");
         System.out.println("Enter any number");
 
         int choice = sc.nextInt();
@@ -89,18 +88,18 @@ public class Task {
 
             case 2 :
                 System.out.println("Enter task id to search : ");
-                int tid = sc.nextInt();
+                long tid = sc.nextLong();
                 Task t = taskManager.findTaskById(tid);
                 if (t == null) {
-                    System.out.println("Search " + tid + " - " + "Task Not Found");
+                    System.out.println("Find " + tid + " -> Failed. Task Not Found");
                 } else {
-                    System.out.println("Search " + t.getTaskID() + " - " + t.getTaskTitle());
+                    System.out.println("Find " + t.getTaskID() + " -> Task " + t.getTaskTitle() +" found.");
                 }
                 break;
 
             case 3 :
                 System.out.println("Enter task id : ");
-                int id = sc.nextInt();
+                long id = sc.nextLong();
                 System.out.println("Enter task status to update TODO / IN_PROGRESS / DONE : ");
                 String st =sc.next().toUpperCase();
                 TaskStatus status = TaskStatus.valueOf(st);
@@ -108,29 +107,29 @@ public class Task {
                 break;
 
             case 4 :
-                taskManager.displayTaskDetails();
+                taskManager.displayAllTaskDetails();
                 break;
 
             case 5 :
                 System.out.println("Enter task id : ");
-                int tId = sc.nextInt();
+                long tId = sc.nextLong();
                 taskManager.removeTask(tId);
                 break;
 
             case 6:
-                System.exit(0);
+                taskManager.storeTag();
+                break;
 
             case 7:
-                automatiomForAL();
+                System.out.println("Enter task id to replace : ");
+                long tID = sc.nextLong();
+                Task t1 = new DevelopmentTask(tID, "Learn Java", "low", "Rishi", "TODO");
+                Task t2 = new DevelopmentTask(tID, "Write Java", "low", "Rishi", "TODO");
+                taskManager.mapSemanticsDemo(tID, t1, t2);
                 break;
 
             case 8:
-                automaationForLL();
-                break;
-
-            case 9:
-                taskManager.storeTag();
-                break;
+                System.exit(0);
 
             default :
                 throw new IllegalArgumentException("Invalid Choice, Enter proper choice");
@@ -138,53 +137,6 @@ public class Task {
 
         }
 
-    }
-
-    private static void automaationForLL() {
-        long startTime =System.currentTimeMillis();
-        for(int i= 1 ; i <= 5000 ; i++){
-            if ((i%2) == 0){
-                taskManager.addTaskLL(i, 1);
-            }
-            else {
-                taskManager.addTaskLL(i, 2);
-            }
-        }
-        for(int i = 3 ; i <= 5000 ; i++){
-            if((i%3) == 0)
-                taskManager.findTaskByIdLL(i);
-        }
-        for (int i = 5 ; i <= 5000 ; i++){
-            if((i%5) == 0)
-                taskManager.removeTaskLL(i);
-        }
-        long endTime =  System.currentTimeMillis();
-
-        System.out.println("Time took to check with 5000 objects in AL : " + (endTime-startTime));
-
-    }
-
-    private static void automatiomForAL() {
-        long startTime =System.currentTimeMillis();
-        for(int i= 1 ; i <= 5000 ; i++){
-            if ((i%2) == 0){
-                taskManager.addTaskAL(i, 1);
-            }
-            else {
-                taskManager.addTaskAL(i, 2);
-            }
-        }
-        for(int i = 3 ; i <= 5000 ; i++){
-            if((i%3) == 0)
-                taskManager.findTaskById(i);
-        }
-        for (int i = 5 ; i <= 5000 ; i++){
-            if((i%5) == 0)
-                taskManager.removeTask(i);
-        }
-        long endTime =  System.currentTimeMillis();
-
-        System.out.println("Time took to check with 5000 objects in AL : " + (endTime-startTime));
     }
 
     /**
@@ -198,7 +150,7 @@ public class Task {
      * @return true if all inputs are valid, otherwise return false
      *
      */
-    public static boolean taskDetailsValidation(int id, String title, String priority, String status) {
+    public static boolean taskDetailsValidation(long id, String title, String priority, String status) {
         if (id <= 0){
             System.out.println("Id validation is failed, because it needs to be greater than 0 for Task " + id);
             return false;
@@ -228,7 +180,7 @@ public class Task {
      *
      * @return taskId
      */
-    public int getTaskID() {
+    public long getTaskID() {
         return this.taskID;
     }
 

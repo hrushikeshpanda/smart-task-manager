@@ -20,7 +20,7 @@ public class DevelopmentTask extends Task{
      * @param status object of TaskStatus enum
      * @param user object of User class
      */
-    public DevelopmentTask(int taskID, String taskTitle, String taskPriority, String user, String status) {
+    public DevelopmentTask(long taskID, String taskTitle, String taskPriority, String user, String status) {
         super(taskID, taskTitle, taskPriority,status,user);
     }
 
