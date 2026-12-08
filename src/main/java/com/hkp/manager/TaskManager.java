@@ -10,8 +10,8 @@ import java.util.*;
 public class TaskManager {
 
     private List<Task> taskArrayList = new ArrayList<>();
-    private List<Task> taskLinkedList = new LinkedList<>();
     private Set<String> tag = new HashSet<>();
+    private Map<Long, Task> map = new HashMap<>();
 
     Scanner sc = new Scanner(System.in);
 
@@ -44,7 +44,7 @@ public class TaskManager {
             }
 
             System.out.println("Enter task id : ");
-            int id = sc.nextInt();
+            long id = sc.nextLong();
             sc.nextLine();
 
             System.out.println("Enter task title : ");
@@ -61,153 +61,90 @@ public class TaskManager {
 
             if (tasktype == 1) {
                 task = new DevelopmentTask(id, title, priority, owner, status);
-                task.displayTaskAdded();
+                //task.displayTaskAdded();
             } else {
                 task = new MaintenanceTask(id, title, priority, owner, status);
-                task.displayTaskAdded();
+                //task.displayTaskAdded();
             }
 
-            storeTask(task);
+            storeTask(id, task);
         }
+        System.out.println("Tasks: " + map.size());
     }
 
-    public void addTaskAL(int id, int tasktype){
-        Task task = null;
-
-            if (tasktype == 1) {
-                task = new DevelopmentTask(id, "Loop for AL", "LOW", "Risi", "IN_PROGRESS");
-                task.displayTaskAdded();
-            } else {
-                task = new MaintenanceTask(id, "Loop for AL", "LOW", "Risi", "IN_PROGRESS");
-                task.displayTaskAdded();
-            }
-
-            storeTask(task);
-    }
-
-    public void addTaskLL(int id, int tasktype){
-        Task task = null;
-
-        if (tasktype == 1) {
-            task = new DevelopmentTask(id, "Loop for LL", "LOW", "Rishi", "IN_PROGRESS");
-            task.displayTaskAdded();
-        } else {
-            task = new MaintenanceTask(id, "Loop for LL", "LOW", "Rihsi", "IN_PROGRESS");
-            task.displayTaskAdded();
-        }
-
-        storeTaskLL(task);
-    }
-
-    public void storeTask(Task task) {
-        if(validateId(task.getTaskID())) {
-            taskArrayList.add(task);
-            System.out.println("Task added successfully in Array List \n");
+    public void storeTask(long id, Task task) {
+        if (!map.containsKey(id)){
+            map.put(task.getTaskID(), task);
+            System.out.println("Task added successfully \n");
         }
         else
-            System.out.println("Task ID is already exist, task not added");
+            System.out.println("Duplicate ID");
     }
 
-    public void storeTaskLL(Task task) {
-        if(validateIdLL(task.getTaskID())) {
-            taskLinkedList.add(task);
-            System.out.println("Task added successfully in Linked List \n");
-        }
-        else
-            System.out.println("Task ID is already exist, task not added");
+    public Task findTaskById(long taskId){
+        return map.get(taskId);
     }
 
-    public boolean validateId(int taskId) {
-        boolean taskAdd = false;
-        Task task = findTaskById(taskId);
-        if (task == null) {
-            taskAdd = true;
-        }
-        return taskAdd;
-    }
-
-    public boolean validateIdLL(int taskId) {
-        boolean taskAdd = false;
-        Task task = findTaskByIdLL(taskId);
-        if (task == null) {
-            taskAdd = true;
-        }
-        return taskAdd;
-    }
-
-    public Task findTaskById(int taskId){
-        Task task = null;
-        for (Task t : taskArrayList) {
-            if (taskId == t.getTaskID()) {
-                task = t;
-                break;
-            }
-        }
-        return task;
-    }
-
-    public Task findTaskByIdLL(int taskId){
-        Task task = null;
-        for (Task t : taskLinkedList) {
-            if (taskId == t.getTaskID()) {
-                task = t;
-                break;
-            }
-        }
-        return task;
+    public void mapSemanticsDemo(long id, Task t1, Task t2) {
+        map.put(id, t1);
+        System.out.println("Key " + id + " Before Replacement ");
+        displayTaskDetails(t1);
+        map.put(id, t2);
+        System.out.println("Key " + id + " After Replacement : ");
+        displayTaskDetails(t2);
     }
 
     /**
      *  updateStatus() method is used modify the status.
      */
-    public void updateStatus(int taskId, TaskStatus status){
+    public void updateStatus(long taskId, TaskStatus status){
         Task task = findTaskById(taskId);
         if( task != null) {
             if (status == TaskStatus.DONE) {
                 task.completeStatus();
-                System.out.println("Complete " + taskId + " - " + status);
+                //System.out.println("Complete " + taskId + " - " + status);
             } else if (status == TaskStatus.TODO) {
                 task.reopenStatus();
-                System.out.println("Reopened " + taskId + " - " + status);
+                //System.out.println("Reopened " + taskId + " - " + status);
             } else {
                 task.inprogressStatus();
-                System.out.println("In Progress " + taskId + " - " + status);
+                //System.out.println("In Progress " + taskId + " - " + status);
             }
-            System.out.println("Task " + taskId + " updated successfully");
+            System.out.println("Update " + taskId + " -> Successful");
         }
         else
-            System.out.println("Task Not Found");
+            System.out.println("Update failed, Task Not Found");
     }
 
     /**
      *
-     * displayTaskDetails() Displays the task details which are stored.
+     * displayAllTaskDetails() Displays all the task details which are stored.
      *
      */
-    public void displayTaskDetails(){
-        for(Task t : taskArrayList) {
+    public void displayAllTaskDetails(){
+        System.out.println("Tasks: " + map.size());
+        for(Task t : map.values()) {
             System.out.println(t.getTaskID() + " - " + t.getTaskTitle() + " - " + t.getTaskPriority() + " - " + t.getTaskStatus() + " - " + t.getOwner());
         }
     }
 
-    public void displayTaskDetailsLL(){
-        for(Task t : taskLinkedList) {
-            System.out.println(t.getTaskID() + " - " + t.getTaskTitle() + " - " + t.getTaskPriority() + " - " + t.getTaskStatus() + " - " + t.getOwner());
-        }
+    /**
+     *
+     * displayTaskDetails() Display the task details which are stored.
+     *
+     */
+    public void displayTaskDetails(Task t){
+        System.out.println(t.getTaskID() + " - " + t.getTaskTitle() + " - " + t.getTaskPriority() + " - " + t.getTaskStatus() + " - " + t.getOwner());
     }
 
-    public void removeTask(int id) {
+    public void removeTask(long id) {
         Task t = findTaskById(id);
         if (t != null) {
-            taskArrayList.remove(t);
+            map.remove(id);
+            System.out.println("Remove " + id + " -> Successful");
         }
-    }
-
-    public void removeTaskLL(int id) {
-        Task t = findTaskById(id);
-        if (t != null) {
-            taskLinkedList.remove(t);
-        }
+        else
+            System.out.println("Remove " + id + " -> Failed. Task not found.");
     }
 
     public void storeTag(){
@@ -246,11 +183,11 @@ public class TaskManager {
     private boolean tagExist(String tagValue, boolean checkTag){
         boolean tagExist = tag.contains(tagValue);
         if (checkTag)
-            System.out.println("Contains " + tagValue + ": true");
+            System.out.println("Contains " + tagValue + ": " + tagExist);
         return tagExist;
     }
 
     private void displayTags(){
-        System.out.println("TreeSet output: " + tag.toString());
+        System.out.println("HashSet output: " + tag.toString());
     }
 }

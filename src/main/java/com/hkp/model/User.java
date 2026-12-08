@@ -13,9 +13,9 @@ package com.hkp.model;
  * */
 public class User {
     private String name;
-    private int userId;
+    private long userId;
 
-    public User(int userId, String name) {
+    public User(long userId, String name) {
         this.userId =userId;
         if(name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("User name cannot be empty");
