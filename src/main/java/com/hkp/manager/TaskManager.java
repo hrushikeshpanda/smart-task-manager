@@ -9,9 +9,9 @@ import java.util.*;
 
 public class TaskManager {
 
-    private List<Task> taskArrayList = new ArrayList<>();
     private Set<String> tag = new HashSet<>();
-    private Map<Long, Task> map = new HashMap<>();
+    private Map<Long, Task> taskHashmap = new HashMap<>();
+    private Deque<Task> pendingTask = new ArrayDeque<>();
 
     Scanner sc = new Scanner(System.in);
 
@@ -61,35 +61,51 @@ public class TaskManager {
 
             if (tasktype == 1) {
                 task = new DevelopmentTask(id, title, priority, owner, status);
-                //task.displayTaskAdded();
             } else {
                 task = new MaintenanceTask(id, title, priority, owner, status);
-                //task.displayTaskAdded();
             }
 
-            storeTask(id, task);
+            storeTask(task);
         }
-        System.out.println("Tasks: " + map.size());
     }
 
-    public void storeTask(long id, Task task) {
-        if (!map.containsKey(id)){
-            map.put(task.getTaskID(), task);
+    public void storeTask(Task task) {
+        if (!pendingTask.contains(task)){
+            pendingTask.offer(task);
             System.out.println("Task added successfully \n");
         }
         else
-            System.out.println("Duplicate ID");
+            System.out.println("Duplicate Task ID");
+    }
+
+    public void processTask(){
+        Long id = (pendingTask.poll()).getTaskID();
+        if (id == null)
+            System.out.println("No Pending Tasks");
+        else
+            System.out.println("Process → Task "+id);
+    }
+
+    public Long peekNextTask(){
+        long id = (pendingTask.peek()).getTaskID();
+        System.out.println("Peek → Task "+id);
+        return id;
+    }
+
+    public void addUrgentTask(Task t){
+        pendingTask.addFirst(t);
+        System.out.println("Urgent task added → "+t.getTaskID());
     }
 
     public Task findTaskById(long taskId){
-        return map.get(taskId);
+        return taskHashmap.get(taskId);
     }
 
     public void mapSemanticsDemo(long id, Task t1, Task t2) {
-        map.put(id, t1);
+        taskHashmap.put(id, t1);
         System.out.println("Key " + id + " Before Replacement ");
         displayTaskDetails(t1);
-        map.put(id, t2);
+        taskHashmap.put(id, t2);
         System.out.println("Key " + id + " After Replacement : ");
         displayTaskDetails(t2);
     }
@@ -122,8 +138,8 @@ public class TaskManager {
      *
      */
     public void displayAllTaskDetails(){
-        System.out.println("Tasks: " + map.size());
-        for(Task t : map.values()) {
+        System.out.println("Tasks: " + taskHashmap.size());
+        for(Task t : taskHashmap.values()) {
             System.out.println(t.getTaskID() + " - " + t.getTaskTitle() + " - " + t.getTaskPriority() + " - " + t.getTaskStatus() + " - " + t.getOwner());
         }
     }
@@ -140,7 +156,7 @@ public class TaskManager {
     public void removeTask(long id) {
         Task t = findTaskById(id);
         if (t != null) {
-            map.remove(id);
+            taskHashmap.remove(id);
             System.out.println("Remove " + id + " -> Successful");
         }
         else
@@ -189,5 +205,14 @@ public class TaskManager {
 
     private void displayTags(){
         System.out.println("HashSet output: " + tag.toString());
+    }
+
+    public void addTaskAutomatically() {
+        Task t1 = new DevelopmentTask(101, "Learn Java", "high", "Rishi", "IN_PROGRESS");
+        Task t2 = new DevelopmentTask(102, "Write Java", "low", "Rishi", "TODO");
+        Task t3 = new DevelopmentTask(103, "Teach Java", "low", "Rishi", "TODO");
+        storeTask(t1);
+        storeTask(t2);
+        storeTask(t3);
     }
 }
