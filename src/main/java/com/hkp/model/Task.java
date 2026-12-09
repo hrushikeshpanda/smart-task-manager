@@ -69,21 +69,31 @@ public class Task {
 
         while(true){
         System.out.println("\n Menu : ");
-        System.out.println("1. Add a Task");
+        System.out.println("1. Add Tasks");
         System.out.println("2. Search a Task");
         System.out.println("3. Update the task status");
         System.out.println("4. Display all tasks");
         System.out.println("5. Remove a Task");
         System.out.println("6. CRUD tags");
         System.out.println("7. Replace any task");
-        System.out.println("8. Exit from Application");
+        System.out.println("8. Peek Next Task");
+        System.out.println("9. Process Task");
+        System.out.println("10. Add an urgent task");
+        System.out.println("11. Exit from Application");
         System.out.println("Enter any number");
 
         int choice = sc.nextInt();
 
         switch (choice) {
             case 1 :
-                taskManager.addTask();
+                System.out.println("Enter 1: Add Tasks Manually \n 2: Add Tasks Automatically");
+                long ch = sc.nextLong();
+                if (ch==1) {
+                    taskManager.addTask();
+                }
+                else if (ch ==2) {
+                    taskManager.addTaskAutomatically();
+                }
                 break;
 
             case 2 :
@@ -129,6 +139,19 @@ public class Task {
                 break;
 
             case 8:
+                taskManager.peekNextTask();
+                break;
+
+            case 9:
+                taskManager.processTask();
+                break;
+
+            case 10:
+                Task ugTASK = new DevelopmentTask(999, "Learn Java", "low", "Rishi", "TODO");
+                taskManager.addUrgentTask(ugTASK);
+                break;
+
+            case 11:
                 System.exit(0);
 
             default :
